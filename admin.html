@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>本地内容编辑工具 · 刘睿启</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070b10'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='26' font-weight='bold' fill='%2300e5a0'%3E~%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/siteStyle.css"><link rel="stylesheet" href="assets/editStyle.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="admin-bar"><div class="container admin-bar-inner">
+    <div class="admin-brand"><span>~/</span>admin <span style="font-size:11px;color:var(--dim);font-weight:400">· 本地内容编辑工具</span></div>
+    <div class="admin-tools">
+      <span class="srv-status"><span class="srv-dot" id="srv-dot"></span><span id="srv-text">检测本地服务…</span></span>
+      <a class="btn btn-outline btn-sm" href="index.html" target="_blank">预览主站 ↗</a>
+      <button class="btn btn-outline btn-sm" id="save-btn" type="button">保存到本地</button>
+      <button class="btn btn-primary btn-sm" id="push-btn" type="button">一键推送 GitHub ↑</button>
+    </div>
+  </div></header>
+
+  <div class="container admin-layout">
+    <aside class="admin-side">
+      <button class="admin-tab active" data-panel="profile" type="button"><span class="tab-num">01</span> 个人信息</button>
+      <button class="admin-tab" data-panel="projects" type="button"><span class="tab-num">02</span> 项目经历</button>
+      <button class="admin-tab" data-panel="posts" type="button"><span class="tab-num">03</span> 博客文章</button>
+      <button class="admin-tab" data-panel="misc" type="button"><span class="tab-num">04</span> 其他数据</button>
+      <div class="admin-side-note">
+        数据文件：assets/siteData.js<br>
+        媒体目录：assets/media/<br>
+        本地服务：devServer.cjs<br>
+        <span style="color:var(--amber)">仅在本地编辑，不会自动推送</span>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <section class="admin-panel active" id="panel-profile">
+        <div class="admin-panel-head"><div><h2>个人信息</h2><p>修改后主站 Hero、关于、电子简历与联系区同步更新</p></div></div>
+        <div id="profile-form"></div>
+      </section>
+      <section class="admin-panel" id="panel-projects">
+        <div class="admin-panel-head"><div><h2>项目经历</h2><p>每个项目对应一个独立专题站，可编辑四板块内容并上传图片/视频</p></div></div>
+        <div id="projects-form"></div>
+      </section>
+      <section class="admin-panel" id="panel-posts">
+        <div class="admin-panel-head"><div><h2>博客文章</h2><p>支持 HTML 正文与上传图片/视频后直接插入</p></div></div>
+        <div id="posts-form"></div>
+      </section>
+      <section class="admin-panel" id="panel-misc">
+        <div class="admin-panel-head"><div><h2>其他数据</h2><p>指标、研究方向、技能矩阵、论文与经历时间线的 JSON 编辑</p></div></div>
+        <div id="misc-form"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <div class="log-modal" id="log-modal" role="dialog" aria-modal="true">
+    <div class="log-box">
+      <div class="terminal-bar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title" id="log-title">git push</span><button class="modal-close" id="log-close" style="margin-left:auto" aria-label="关闭">✕</button></div>
+      <pre id="log-content"></pre>
+    </div>
+  </div>
+
+  <script src="assets/siteData.js"></script>
+  <script src="assets/editApp.js"></script>
+</body>
+</html>

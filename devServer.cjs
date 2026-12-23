@@ -1,0 +1,165 @@
+/* 本地开发与编辑服务：静态托管 + 数据保存 + 媒体上传 + git 一键推送（零依赖） */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+
+const ROOT = __dirname;
+const HOST = '127.0.0.1';
+const PORT = Number(process.env.PORT || 4173);
+const DATA_FILE = path.join(ROOT, 'assets', 'siteData.js');
+const MEDIA_DIR = path.join(ROOT, 'assets', 'media');
+const MAX_BODY = 200 * 1024 * 1024;
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8', '.cjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.md': 'text/markdown; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
+  '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime'
+};
+
+function send(res, code, body, type = 'application/json; charset=utf-8', extra = {}) {
+  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-cache', ...extra });
+  res.end(body);
+}
+function json(res, code, obj) { send(res, code, JSON.stringify(obj)); }
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', c => {
+      size += c.length;
+      if (size > MAX_BODY) { reject(new Error('请求体过大（上限 200MB）')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+      catch { reject(new Error('请求体不是有效 JSON')); }
+    });
+    req.on('error', reject);
+  });
+}
+function git(args) {
+  try { return execSync('git ' + args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
+  catch (e) { return ''; }
+}
+
+/* 将原始文件名转为驼峰短名 */
+function camelName(original, ext) {
+  const base = path.parse(String(original || '')).name;
+  const words = base.replace(/[^a-zA-Z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  let camel = words.map((w, i) => i === 0
+    ? w.toLowerCase()
+    : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
+  if (!camel) camel = 'media';
+  if (camel.length > 18) camel = camel.slice(0, 18);
+  let name = camel + Math.random().toString(36).slice(2, 6) + ext;
+  let n = 1;
+  while (fs.existsSync(path.join(MEDIA_DIR, name))) name = camel + Math.random().toString(36).slice(2, 6) + (n++) + ext;
+  return name;
+}
+
+/* 静态文件流式输出（支持视频 Range 请求） */
+function streamFile(req, res, pathname) {
+  let rel = decodeURIComponent(pathname).replace(/^\/+/, '');
+  if (!rel || rel.endsWith('/')) rel += 'index.html';
+  const full = path.resolve(ROOT, rel);
+  if (!full.startsWith(ROOT + path.sep) && full !== ROOT) return json(res, 403, { error: '禁止访问' });
+  if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return json(res, 404, { error: '文件不存在: ' + rel });
+  const ext = path.extname(full).toLowerCase();
+  const type = MIME[ext] || 'application/octet-stream';
+  const stat = fs.statSync(full);
+  const range = req.headers.range;
+  if (range && /^bytes=\d*-\d*$/.test(range)) {
+    const m = range.match(/bytes=(\d*)-(\d*)/);
+    const start = m[1] ? parseInt(m[1], 10) : 0;
+    const end = m[2] ? Math.min(parseInt(m[2], 10), stat.size - 1) : stat.size - 1;
+    if (start >= stat.size || start > end) { res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` }); return res.end(); }
+    res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${stat.size}`, 'Content-Length': end - start + 1, 'Cache-Control': 'no-cache' });
+    return fs.createReadStream(full, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': stat.size, 'Cache-Control': 'no-cache' });
+  fs.createReadStream(full).pipe(res);
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${HOST}:${PORT}`);
+  const p = url.pathname;
+  try {
+    if (p === '/api/status' && req.method === 'GET') {
+      const branch = git('rev-parse --abbrev-ref HEAD') || 'main';
+      const remote = git('remote get-url origin');
+      const changed = git('status --porcelain').split('\n').filter(Boolean).length;
+      const mediaCount = fs.existsSync(MEDIA_DIR) ? fs.readdirSync(MEDIA_DIR).filter(f => !f.startsWith('.')).length : 0;
+      return json(res, 200, { ok: true, branch, remote, pendingFiles: changed, mediaCount, root: ROOT });
+    }
+    if (p === '/api/save' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      if (!body || typeof body.data !== 'object' || !body.data || !body.data.profile) return json(res, 400, { error: '缺少有效站点数据' });
+      const content = '/* 全站单一数据源：由本地编辑工具 admin.html 维护，保存后自动写回本文件 */\nwindow.SITE_DATA = ' + JSON.stringify(body.data, null, 2) + ';\n';
+      fs.writeFileSync(DATA_FILE, content, 'utf8');
+      return json(res, 200, { ok: true, file: 'assets/siteData.js', bytes: Buffer.byteLength(content) });
+    }
+    if (p === '/api/upload' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const mime = String(body.mime || '');
+      const isVideo = mime.startsWith('video/');
+      const isImage = mime.startsWith('image/');
+      if (!isVideo && !isImage) return json(res, 400, { error: '仅支持图片或视频' });
+      const extMap = {
+        'image/png': '.png', 'image/jpeg': '.jpg', 'image/gif': '.gif', 'image/webp': '.webp', 'image/svg+xml': '.svg',
+        'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov'
+      };
+      const ext = extMap[mime] || (path.extname(body.name || '').toLowerCase() || (isVideo ? '.mp4' : '.png'));
+      const buf = Buffer.from(body.data || '', 'base64');
+      const limit = isVideo ? 120 * 1024 * 1024 : 20 * 1024 * 1024;
+      if (!buf.length || buf.length > limit) return json(res, 400, { error: '文件为空或超过大小限制' });
+      if (!fs.existsSync(MEDIA_DIR)) fs.mkdirSync(MEDIA_DIR, { recursive: true });
+      const name = camelName(body.name, ext);
+      fs.writeFileSync(path.join(MEDIA_DIR, name), buf);
+      return json(res, 200, { ok: true, url: 'assets/media/' + name, type: isVideo ? 'video' : 'image', bytes: buf.length });
+    }
+    if (p === '/api/push' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const msg = String(body.message || 'update: site content').replace(/["`$\r\n]/g, ' ').slice(0, 120);
+      if (!git('rev-parse --is-inside-work-tree')) return json(res, 400, { ok: false, log: '当前目录不是 git 仓库' });
+      if (!git('remote get-url origin')) return json(res, 400, { ok: false, log: '未配置 origin 远程链接' });
+      const steps = [
+        ['git add -A', 'git add -A'],
+        ['git commit -m "' + msg + '"', 'git commit -m "' + msg + '"'],
+        ['git push origin HEAD', 'git push origin HEAD']
+      ];
+      let log = '';
+      for (const [label, cmd] of steps) {
+        log += '$ ' + label + '\n';
+        try {
+          const out = execSync(cmd, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+          log += (out || '(无输出)').trim() + '\n\n';
+        } catch (e) {
+          const err = ((e.stderr || '') + (e.stdout || '')).trim();
+          // commit 无改动不是错误
+          if (label.startsWith('git commit') && /nothing to commit/i.test(err)) { log += '(无改动需要提交)\n\n'; continue; }
+          log += err + '\n';
+          return json(res, 200, { ok: false, log });
+        }
+      }
+      return json(res, 200, { ok: true, log });
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: '不支持的方法' });
+    return streamFile(req, res, p);
+  } catch (e) {
+    return json(res, 500, { error: e.message || '服务器错误' });
+  }
+});
+
+server.listen(PORT, HOST, () => {
+  console.log('');
+  console.log('  刘睿启 · 本地编辑工具已启动');
+  console.log('  主站：http://' + HOST + ':' + PORT + '/index.html');
+  console.log('  编辑：http://' + HOST + ':' + PORT + '/admin.html');
+  console.log('  项目专题：http://' + HOST + ':' + PORT + '/projects/steelSeg.html');
+  console.log('  按 Ctrl+C 停止');
+  console.log('');
+});

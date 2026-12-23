@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>刘睿启 · 3D Point Cloud &amp; AI Engineer</title>
+  <meta name="description" content="刘睿启的个人技术网站：3D 点云语义分割、扩散模型与工程仿真研究，电子简历、项目作品集与技术博客。">
+  <meta name="keywords" content="刘睿启,3D点云,PointNet++,扩散模型,应力场预测,计算机视觉,PyTorch,Abaqus,个人网站">
+  <meta name="author" content="刘睿启">
+  <meta property="og:title" content="刘睿启 · 3D Point Cloud &amp; AI Engineer">
+  <meta property="og:description" content="用 AI 理解三维世界与工程结构 — 科研、作品集、技术博客与电子简历。">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070b10'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='26' font-weight='bold' fill='%2300e5a0'%3E~%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/siteStyle.css">
+  <link rel="stylesheet" href="assets/decorStyle.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-scanline" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="返回首页"><span class="brand-prompt">~/</span><span class="brand-name">ruiqi</span><span class="brand-cursor">_</span></a>
+      <nav class="nav-links" id="nav-links" aria-label="主导航">
+        <a href="#about"><span class="nav-num">01</span> 关于</a>
+        <a href="#research"><span class="nav-num">02</span> 科研</a>
+        <a href="#projects"><span class="nav-num">03</span> 项目</a>
+        <a href="#blog"><span class="nav-num">04</span> 博客</a>
+        <a href="#experience"><span class="nav-num">05</span> 经历</a>
+        <a href="#resume"><span class="nav-num">06</span> 简历</a>
+        <a href="#contact"><span class="nav-num">07</span> 联系</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm" href="#resume" title="查看电子简历">RESUME</a>
+        <a class="btn btn-outline btn-sm" href="admin.html" id="admin-entry" style="display:none" title="本地内容编辑工具">EDIT</a>
+        <a class="icon-link" href="https://github.com/liuruiqixiaomei" target="_blank" rel="noopener noreferrer" aria-label="GitHub 主页" id="nav-github">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="切换菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero section">
+      <div class="decor-photo" data-decor-photo="assets/media/steelCloudCmp.png" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="status-pill"><span class="status-dot"></span> <span id="hero-status"></span></div>
+          <h1 class="hero-title"><span class="line-muted">Hi, I'm</span><br><span class="gradient-text" id="hero-name"></span><span class="hero-slash">/</span><span class="hero-en" id="hero-en"></span></h1>
+          <p class="hero-subtitle"><span class="prompt">&gt;</span> <span id="typewriter"></span><span class="type-cursor">▊</span></p>
+          <p class="hero-desc" id="hero-desc"></p>
+          <div class="hero-cta">
+            <a href="#research" class="btn btn-primary"><span class="btn-arrow">→</span> 查看科研成果</a>
+            <a href="#resume" class="btn btn-outline">电子简历</a>
+            <a href="https://github.com/liuruiqixiaomei" class="btn btn-outline" id="hero-github" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+          <div class="hero-terminal">
+            <div class="terminal-bar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title" id="terminal-title"></span></div>
+            <div class="terminal-body" id="terminal-body"></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-label="动态三维点云可视化">
+          <div class="pointcloud-frame">
+            <div class="pc-corner pc-tl"></div><div class="pc-corner pc-tr"></div><div class="pc-corner pc-bl"></div><div class="pc-corner pc-br"></div>
+            <canvas id="pointcloud-canvas"></canvas>
+            <div class="pc-hud"><span>POINT_CLOUD.VIEW</span><span id="pc-stats">N = -- · FPS --</span></div>
+            <div class="pc-label">SCAN // STEEL STRUCTURE</div>
+          </div>
+          <div class="pixel-corner" data-decor="stress" aria-hidden="true"><canvas></canvas><span>STRESS // 8-BIT</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-strip" aria-label="核心成果指标"><div class="container stats-grid" id="stats-grid"></div></section>
+
+    <div class="pixel-band" data-decor="diffusion" aria-hidden="true">
+      <canvas></canvas>
+      <div class="pixel-info"><b>PIXEL_DIFFUSION</b><span>DENOISE · 512×256 · CONDITIONAL DDPM</span></div>
+      <div class="pixel-rule"></div>
+      <div class="pixel-step" data-decor-step>STEP 000/1000 · SSIM → 0.920</div>
+    </div>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal"><span class="section-index">01 //</span><h2>关于我 <span class="head-en">/ About</span></h2><p class="section-lead">把深度学习和真实工程问题接在一起，是我做研究最看重的事。</p></div>
+        <div class="about-grid">
+          <div class="about-text reveal" id="about-text"></div>
+          <div class="research-directions reveal"><div class="sub-label">RESEARCH INTERESTS</div><div id="directions-list"></div></div>
+        </div>
+        <div class="skills-panel reveal"><div class="sub-label">TECH STACK // 技能矩阵</div><div class="skills-grid" id="skills-grid"></div></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="research">
+      <div class="container">
+        <div class="section-head reveal"><span class="section-index">02 //</span><h2>科研与论文 <span class="head-en">/ Publications</span></h2><p class="section-lead">从点云分割到应力场预测，全部围绕「AI 解决工程问题」展开。</p></div>
+        <div class="pub-list" id="pub-list"></div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal"><span class="section-index">03 //</span><h2>项目作品 <span class="head-en">/ Projects</span></h2><p class="section-lead">点击任意项目进入独立专题站：基本介绍、使用方式、配套文档与使用案例。</p></div>
+        <div class="projects-grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="blog">
+      <div class="container">
+        <div class="section-head reveal"><span class="section-index">04 //</span><h2>技术博客 <span class="head-en">/ Writing</span></h2><p class="section-lead">记录模型原理、实验复盘与工程踩坑，点击卡片阅读全文。</p></div>
+        <div class="blog-filters reveal" id="blog-filters" role="tablist" aria-label="博客分类筛选"></div>
+        <div class="blog-grid" id="blog-grid"></div>
+      </div>
+    </section>
+
+    <div class="pixel-band" data-decor="cloud" aria-hidden="true">
+      <canvas></canvas>
+      <div class="pixel-info"><b>PIXEL_CLOUD</b><span>SA1→SA4 · npoint 512/256/64/16 · 5 CLASSES</span></div>
+      <div class="pixel-rule"></div>
+      <div class="pixel-step">OA 95.50% · mIoU 0.8670</div>
+    </div>
+
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-head reveal"><span class="section-index">05 //</span><h2>经历与荣誉 <span class="head-en">/ Experience</span></h2><p class="section-lead">科研、实习与竞赛交织出的完整工程训练。</p></div>
+        <div class="timeline" id="timeline"></div>
+        <div class="awards-panel reveal"><div class="sub-label">AWARDS &amp; CERTIFICATIONS</div><div class="awards-list" id="awards-list"></div></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="resume">
+      <div class="container">
+        <div class="section-head reveal resume-head">
+          <div><span class="section-index">06 //</span><h2>电子简历 <span class="head-en">/ CV</span></h2><p class="section-lead">与纸质简历同源的结构化版本，点击右上角可直接打印或另存为 PDF。</p></div>
+          <button class="btn btn-primary no-print" id="print-btn" type="button">⎙ 打印 / 导出 PDF</button>
+        </div>
+        <article class="cv-sheet reveal" id="cv-sheet"></article>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="section-head reveal"><span class="section-index">07 //</span><h2>联系我 <span class="head-en">/ Contact</span></h2><p class="section-lead">无论是科研合作、算法岗位还是技术交流，都欢迎来信。</p></div>
+        <div class="contact-grid">
+          <div class="contact-terminal reveal">
+            <div class="terminal-bar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title">contact.sh</span></div>
+            <div class="terminal-body" id="contact-body"></div>
+          </div>
+          <div class="contact-card reveal" id="contact-card"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="pixel-footer" data-decor="stress" aria-hidden="true">
+    <canvas></canvas>
+    <div class="pixel-info"><b>STRESS_FIELD // 8-BIT DECOR</b><br>DFC · 8 HOLES · JET SCALE · PIXEL ART</div>
+    <div class="pixel-rule"></div>
+  </div>
+  <footer class="site-footer"><div class="container footer-inner"><span id="footer-copy"></span><span class="footer-right"><span class="status-dot"></span> ALL SYSTEMS OPERATIONAL &nbsp; <a href="#top">↑ TOP</a></span></div></footer>
+
+  <div class="modal-backdrop" id="post-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-bar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="modal-path" id="modal-path">blog/post.md</span><button class="modal-close" id="modal-close" aria-label="关闭文章">✕</button></div>
+      <div class="modal-content" id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="assets/siteData.js"></script>
+  <script src="assets/siteApp.js"></script>
+  <script src="assets/decorApp.js"></script>
+</body>
+</html>
