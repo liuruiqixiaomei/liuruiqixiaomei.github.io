@@ -49,27 +49,15 @@ projects/
 2. 复制任一 `projects/*.html`，将 `<body data-project="...">` 改为新 ID，并新建 `projects/<id>.html`。
 3. `projApp.js` 会自动从 `siteData.js` 读取对应项目并渲染全部板块，无需改动页面代码。
 
-## 部署到 GitHub Pages（当前未初始化本地 git）
+## 部署到 GitHub Pages 与自动代理
 
-本地 `.git` 已清理，站点文件完整保留。两种方式任选：
+本地 `main` 分支已关联 `origin = https://github.com/liuruiqixiaomei/liuruiqixiaomei.github.io.git`，线上地址为 https://liuruiqixiaomei.github.io/ 。日常在 `admin.html` 点「一键推送 GitHub ↑」即可，它执行：刷新 `?v=` 版本号 → `git add -A` → `git commit` → `git push origin HEAD`。
 
-**方式一：网页上传（不需要 git 与代理）**
-打开 `https://github.com/liuruiqixiaomei/liuruiqixiaomei.github.io` → Add file → Upload files，把 `index.html`、`.nojekyll`、`assets/` 和 `projects/`（以及可选的 `admin.html`、`devServer.cjs`、`startDev.bat`、`guide.md`）拖入后 Commit changes。若 `.nojekyll` 未被带上，单独 Create new file 补一个空文件即可。
+**自动选择代理端口（不写死 7890）**：推送前会自动探测并选用当前真正能连通 GitHub git 端点的本地代理端口，候选来源依次为 git 配置、环境变量 `HTTPS_PROXY`、FlClash 配置 `mixed-port` 及常见端口（7890 / 7891 / 7897 / 10809 / 10808 / 1080 / 11025 / 2080 / 9090）；用 `git -c` 临时覆盖，不修改全局配置。可访问 `http://127.0.0.1:4173/api/proxy` 查看当前探测结果。若所有代理端口都不通，会尝试直连，并在失败时给出中文提示；本地 commit 已保留，不会丢失。
 
-**方式二：从零重新初始化本地 git**
-在能连通 GitHub 的网络下，于 `portfolio` 目录执行：
+> 注意：自动端口只解决「端口变化 / 配置没同步」。若 FlClash 等代理软件完全未启动、且网络也无法直连 GitHub，推送仍会失败，需先开启代理软件的系统代理。
 
-```bash
-git init -b main
-git remote add origin https://github.com/liuruiqixiaomei/liuruiqixiaomei.github.io.git
-git add -A
-git commit -m "feat: personal technical portfolio"
-git push -u origin main
-```
-
-初始化后，编辑工具的「一键推送 GitHub ↑」即可使用（执行 `git add -A → git commit → git push origin HEAD`）。
-
-GitHub Pages 对 `<username>.github.io` 仓库默认自动启用；若未生效，到 Settings → Pages → Source 选择 `main` / `/ (root)`。访问 https://liuruiqixiaomei.github.io/
+GitHub Pages 对 `<username>.github.io` 仓库默认自动启用；若未生效，到 Settings → Pages → Source 选择 `main` / `/ (root)`。
 
 ## 仓库 README 图片与装饰层
 
