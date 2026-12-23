@@ -64,22 +64,17 @@ function git(args) {
   catch (e) { return ''; }
 }
 
-/* 探测 127.0.0.1:port 能否作为 HTTP CONNECT 代理连通 github.com:443 */
-function probeProxyPort(port, timeoutMs = 1200) {
+/* 探测 127.0.0.1:port 能否真正访问 GitHub git 端点（CONNECT 成功但转发失败的情况会被过滤） */
+function probeProxyPort(port, timeoutMs = 4000) {
   return new Promise(resolve => {
-    let settled = false;
-    const finish = ok => { if (settled) return; settled = true; sock.destroy(); resolve(ok); };
-    const sock = net.connect({ host: '127.0.0.1', port }, () => {
-      sock.write('CONNECT github.com:443 HTTP/1.1\r\nHost: github.com:443\r\n\r\n');
-    });
-    let buf = '';
-    sock.setTimeout(timeoutMs, () => finish(false));
-    sock.on('data', d => {
-      buf += d.toString('latin1');
-      if (buf.includes('\r\n\r\n')) finish(/^HTTP\/1\.[01] 200\b/.test(buf));
-    });
-    sock.on('error', () => finish(false));
-    sock.on('close', () => finish(false));
+    try {
+      const code = execFileSync('curl', [
+        '-s', '-o', 'NUL', '-w', '%{http_code}', '--ssl-no-revoke',
+        '-m', String(Math.ceil(timeoutMs / 1000)), '-x', 'http://127.0.0.1:' + port,
+        'https://github.com/liuruiqixiaomei/liuruiqixiaomei.github.io.git/info/refs?service=git-upload-pack'
+      ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: timeoutMs });
+      resolve(/^(200|401)$/.test(String(code).trim()));
+    } catch { resolve(false); }
   });
 }
 
@@ -100,11 +95,24 @@ function candidateProxyPorts() {
   return ports;
 }
 
+/* 先快速筛掉未监听端口，避免对 9 个死端口逐个跑 curl 拖慢推送 */
+function portAlive(port, timeoutMs = 250) {
+  return new Promise(resolve => {
+    let settled = false;
+    const done = ok => { if (settled) return; settled = true; sock.destroy(); resolve(ok); };
+    const sock = net.connect({ host: '127.0.0.1', port }, () => done(true));
+    sock.setTimeout(timeoutMs, () => done(false));
+    sock.on('error', () => done(false));
+  });
+}
+
 async function pickPushProxy() {
   const tried = candidateProxyPorts();
-  const results = await Promise.all(tried.map(async p => [p, await probeProxyPort(p)]));
-  const hit = results.find(r => r[1]);
-  return { port: hit ? hit[0] : null, tried };
+  const alive = await Promise.all(tried.map(async p => [p, await portAlive(p)]));
+  const livePorts = alive.filter(r => r[1]).map(r => r[0]);
+  const checks = await Promise.all(livePorts.map(async p => [p, await probeProxyPort(p, 3000)]));
+  const hit = checks.find(r => r[1]);
+  return { port: hit ? hit[0] : null, tried, livePorts };
 }
 
 /* 将原始文件名转为驼峰短名 */
