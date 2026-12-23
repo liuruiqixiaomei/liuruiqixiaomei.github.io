@@ -4,7 +4,7 @@ const http = require('http');
 const net = require('net');
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 
 const ROOT = __dirname;
 const HOST = '127.0.0.1';
@@ -62,6 +62,49 @@ function readJsonBody(req) {
 function git(args) {
   try { return execSync('git ' + args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
   catch (e) { return ''; }
+}
+
+/* 探测 127.0.0.1:port 能否作为 HTTP CONNECT 代理连通 github.com:443 */
+function probeProxyPort(port, timeoutMs = 1200) {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = ok => { if (settled) return; settled = true; sock.destroy(); resolve(ok); };
+    const sock = net.connect({ host: '127.0.0.1', port }, () => {
+      sock.write('CONNECT github.com:443 HTTP/1.1\r\nHost: github.com:443\r\n\r\n');
+    });
+    let buf = '';
+    sock.setTimeout(timeoutMs, () => finish(false));
+    sock.on('data', d => {
+      buf += d.toString('latin1');
+      if (buf.includes('\r\n\r\n')) finish(/^HTTP\/1\.[01] 200\b/.test(buf));
+    });
+    sock.on('error', () => finish(false));
+    sock.on('close', () => finish(false));
+  });
+}
+
+/* 候选端口：git 配置 / 环境变量 / FlClash 配置 / 常见代理端口 */
+function candidateProxyPorts() {
+  const ports = [];
+  const add = p => { const n = Number(p); if (Number.isInteger(n) && n > 0 && n < 65536 && !ports.includes(n)) ports.push(n); };
+  const portFromUrl = u => { const m = String(u || '').match(/:(\d+)\/?$/); return m && m[1]; };
+  add(portFromUrl(git('config --get http.https://github.com.proxy')));
+  add(portFromUrl(git('config --get http.proxy')));
+  for (const k of ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy']) add(portFromUrl(process.env[k]));
+  const clashCfg = path.join(process.env.USERPROFILE || 'C:/Users/lenovo', 'AppData/Roaming/com.follow/clash/config.yaml');
+  if (fs.existsSync(clashCfg)) {
+    const m = fs.readFileSync(clashCfg, 'utf8').match(/^mixed-port:\s*(\d+)/m);
+    add(m && m[1]);
+  }
+  for (const n of [7890, 7891, 7897, 10809, 10808, 1080, 11025, 2080, 9090]) add(n);
+  return ports;
+}
+
+async function pickPushProxy() {
+  const tried = candidateProxyPorts();
+  const results = await Promise.all(tried.map(async p => [p, await probeProxyPort(p)]));
+  const hit = results.find(r => r[1]);
+  return { port: hit ? hit[0] : null, tried };
 }
 
 /* 将原始文件名转为驼峰短名 */
@@ -139,32 +182,46 @@ const server = http.createServer(async (req, res) => {
       fs.writeFileSync(path.join(MEDIA_DIR, name), buf);
       return json(res, 200, { ok: true, url: 'assets/media/' + name, type: isVideo ? 'video' : 'image', bytes: buf.length });
     }
+    if (p === '/api/proxy' && req.method === 'GET') {
+      const proxy = await pickPushProxy();
+      return json(res, 200, { ok: true, port: proxy.port, tried: proxy.tried });
+    }
     if (p === '/api/push' && req.method === 'POST') {
       const body = await readJsonBody(req);
       const msg = String(body.message || 'update: site content').replace(/["`$\r\n]/g, ' ').slice(0, 120);
       if (!git('rev-parse --is-inside-work-tree')) return json(res, 400, { ok: false, log: '当前目录不是 git 仓库' });
       if (!git('remote get-url origin')) return json(res, 400, { ok: false, log: '未配置 origin 远程链接' });
       const stamp = bumpAssetVersion();
+      const proxy = await pickPushProxy();
+      const pushCmd = proxy.port
+        ? `git -c "http.https://github.com.proxy=http://127.0.0.1:${proxy.port}" -c "http.proxy=http://127.0.0.1:${proxy.port}" push origin HEAD`
+        : 'git -c "http.https://github.com.proxy=" -c "http.proxy=" push origin HEAD';
+      const pushEnv = proxy.port ? process.env : Object.assign({}, process.env,
+        { HTTPS_PROXY: '', HTTP_PROXY: '', https_proxy: '', http_proxy: '' });
       const steps = [
-        ['git add -A', 'git add -A'],
-        ['git commit -m "' + msg + '"', 'git commit -m "' + msg + '"'],
-        ['git push origin HEAD', 'git push origin HEAD']
+        ['git add -A', 'git add -A', process.env],
+        ['git commit -m "' + msg + '"', 'git commit -m "' + msg + '"', process.env],
+        [pushCmd, pushCmd, pushEnv]
       ];
-      let log = '静态资源版本号已刷新为 ?v=' + stamp + '（绕过 Pages CDN 缓存）\n\n';
-      for (const [label, cmd] of steps) {
+      let log = '静态资源版本号已刷新为 ?v=' + stamp + '（绕过 Pages CDN 缓存）\n';
+      log += proxy.port
+        ? '自动选用可用代理：127.0.0.1:' + proxy.port + '\n\n'
+        : '未检测到可用代理（已试端口：' + proxy.tried.join(', ') + '），将尝试直连\n\n';
+      for (const [label, cmd, env] of steps) {
         log += '$ ' + label + '\n';
         try {
-          const out = execSync(cmd, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+          const out = execSync(cmd, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env });
           log += (out || '(无输出)').trim() + '\n\n';
         } catch (e) {
           const err = ((e.stderr || '') + (e.stdout || '')).trim();
           // commit 无改动不是错误
           if (label.startsWith('git commit') && /nothing to commit/i.test(err)) { log += '(无改动需要提交)\n\n'; continue; }
           log += err + '\n';
-          return json(res, 200, { ok: false, log });
+          if (!proxy.port) log += '\n提示：没有可用代理端口且直连 GitHub 失败，请启动 FlClash 的系统代理后重试；本地提交已保留，不会丢失。\n';
+          return json(res, 200, { ok: false, log, proxyPort: proxy.port, tried: proxy.tried });
         }
       }
-      return json(res, 200, { ok: true, log });
+      return json(res, 200, { ok: true, log, proxyPort: proxy.port });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: '不支持的方法' });
     return streamFile(req, res, p);
