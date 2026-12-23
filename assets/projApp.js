@@ -7,6 +7,11 @@
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = (u) => /^(https?:|mailto:|assets\/|projects\/|\.\.\/)/i.test(String(u || '')) ? esc(u) : '';
+  /* 专题页位于 projects/ 下，站内根相对路径需补 ../ 才能正确解析 */
+  const projUrl = (u) => {
+    const s = String(u || '');
+    return /^(assets\/|projects\/)/i.test(s) ? '../' + esc(s) : safeUrl(s);
+  };
 
   const id = document.body.dataset.project;
   const p = D.projects.find(x => x.id === id) || D.projects[0];
@@ -16,7 +21,7 @@
 
   function mediaHtml(m) {
     if (!m || !m.src) return '';
-    const src = safeUrl(m.src);
+    const src = projUrl(m.src);
     const body = m.type === 'video'
       ? `<video src="${src}" controls playsinline preload="metadata"></video>`
       : `<img src="${src}" alt="${esc(m.caption || '')}" loading="lazy">`;
@@ -25,7 +30,7 @@
 
   /* 顶部项目切换 */
   $('#proj-switch').innerHTML = D.projects.map(x =>
-    `<a href="${esc(x.page)}" class="${x.id === p.id ? 'active' : ''}">${esc(x.shortTitle || x.code)}</a>`).join('');
+    `<a href="${projUrl(x.page)}" class="${x.id === p.id ? 'active' : ''}">${esc(x.shortTitle || x.code)}</a>`).join('');
   if (['localhost', '127.0.0.1'].includes(location.hostname)) $('#admin-entry').style.display = '';
   $('#admin-entry').href = '../admin.html';
 
@@ -91,7 +96,7 @@
   $('#proj-footer-nav').innerHTML = `
     <a href="../index.html#projects">← 返回首页项目区</a>
     <span style="color:var(--dim)">${esc(p.code)} · ${esc(P.name)}</span>
-    <a href="${esc(next.page)}">下一个项目：${esc(next.shortTitle || next.title)} →</a>`;
+    <a href="${projUrl(next.page)}">下一个项目：${esc(next.shortTitle || next.title)} →</a>`;
 
   /* 代码块复制 */
   $$('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
