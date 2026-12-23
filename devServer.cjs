@@ -26,6 +26,23 @@ function send(res, code, body, type = 'application/json; charset=utf-8', extra =
   res.end(body);
 }
 function json(res, code, obj) { send(res, code, JSON.stringify(obj)); }
+/* 每次推送刷新所有页面静态资源版本号，绕过 GitHub Pages CDN 的 max-age=600 缓存 */
+function bumpAssetVersion() {
+  const stamp = String(Date.now());
+  const projDir = path.join(ROOT, 'projects');
+  const files = ['index.html', 'admin.html'];
+  if (fs.existsSync(projDir)) {
+    for (const f of fs.readdirSync(projDir)) if (f.endsWith('.html')) files.push('projects/' + f);
+  }
+  for (const rel of files) {
+    const full = path.join(ROOT, rel);
+    if (!fs.existsSync(full)) continue;
+    const s = fs.readFileSync(full, 'utf8');
+    const next = s.replace(/(\?v=)\d+/g, '$1' + stamp);
+    if (next !== s) fs.writeFileSync(full, next, 'utf8');
+  }
+  return stamp;
+}
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
@@ -126,12 +143,13 @@ const server = http.createServer(async (req, res) => {
       const msg = String(body.message || 'update: site content').replace(/["`$\r\n]/g, ' ').slice(0, 120);
       if (!git('rev-parse --is-inside-work-tree')) return json(res, 400, { ok: false, log: '当前目录不是 git 仓库' });
       if (!git('remote get-url origin')) return json(res, 400, { ok: false, log: '未配置 origin 远程链接' });
+      const stamp = bumpAssetVersion();
       const steps = [
         ['git add -A', 'git add -A'],
         ['git commit -m "' + msg + '"', 'git commit -m "' + msg + '"'],
         ['git push origin HEAD', 'git push origin HEAD']
       ];
-      let log = '';
+      let log = '静态资源版本号已刷新为 ?v=' + stamp + '（绕过 Pages CDN 缓存）\n\n';
       for (const [label, cmd] of steps) {
         log += '$ ' + label + '\n';
         try {
