@@ -7,7 +7,7 @@ window.SITE_DATA = {
     "intent": "3D 点云算法工程师",
     "statusText": "OPEN TO 3D POINT CLOUD / CV ALGORITHM ROLES",
     "typewriter": "用 AI 理解三维世界与工程结构 · 3D Point Cloud / Diffusion / FEA",
-    "heroDesc": "物联网工程本科，专注 <strong>3D 点云理解</strong> 与 <strong>AI + 工程仿真</strong> 交叉方向。发表 SCI 一区扩散模型论文，另有点云分割论文在投；从数据采集、网络设计到指标验证，走通完整工程闭环。",
+    "heroDesc": "物联网工程本科，专注 <strong>3D 点云理解</strong> 与 <strong>AI + 工程仿真</strong> 交叉方向。发表于《Advanced Engineering Informatics》（CCF-B、SCI 一区 Top），另有点云分割论文在《Communications Engineering》（JCR Q1、Nature 旗下期刊）在审；从数据采集、网络设计到指标验证，走通完整工程闭环。",
     "about": [
       "我是<strong>刘睿启</strong>，应急管理大学物联网工程专业 2026 届本科生，求职方向为 <span class=\"tag-inline\">3D 点云算法工程师</span>。本科期间主要在「AI + 工程仿真」交叉领域做研究：一边用 <strong>PointNet++</strong> 处理工业三维点云、做结构健康监测，一边用 <strong>扩散模型</strong> 替代耗时的有限元计算，实现结构应力场的快速高保真预测。",
       "我不满足于只跑通模型：从 CloudCompare 点云去噪配准、Abaqus 批量构造仿真数据集，到分布式训练、消融实验和 Flask 可视化落地，我习惯把一条链路自己走完，并用可量化的指标说话（MAE、SSIM、PSNR、推理加速比）。同时具备嵌入式软硬件联调与后端开发基础，能把算法放到真实系统里验证。",
@@ -28,9 +28,9 @@ window.SITE_DATA = {
       "优秀毕业论文",
       "省级大学生创新创业项目立项",
       "软件著作权 2 项",
-      "SCI 一区论文已发表 (JCR Q1)"
+      "SCI 一区 Top 论文已发表 (CCF-B)"
     ],
-    "cvSummary": "物联网工程本科，深耕 AI + 工程仿真交叉领域；发表 SCI 一区应力场预测扩散模型论文，另有 3D 点云语义分割方向 SCI 一区论文在投。熟练掌握 PyTorch、Abaqus 有限元仿真、CloudCompare 点云处理与分布式训练，完整覆盖工程数据集构建、网络模型设计优化、落地效果量化评估全流程；具备嵌入式物联网开发与全栈工程基础，CET-6，可独立读写英文科研文献。",
+    "cvSummary": "物联网工程本科，深耕 AI + 工程仿真交叉领域；应力场预测扩散模型论文发表于《Advanced Engineering Informatics》（CCF-B、SCI 一区 Top），另有 3D 点云语义分割论文在《Communications Engineering》（JCR Q1、Nature 旗下期刊）在审。熟练掌握 PyTorch、Abaqus 有限元仿真、CloudCompare 点云处理与分布式训练，完整覆盖工程数据集构建、网络模型设计优化、落地效果量化评估全流程；具备嵌入式物联网开发与全栈工程基础，CET-6，可独立读写英文科研文献。",
     "cvEducation": "应急管理大学 · 物联网工程 本科 · 2022.09–2026.06 · GPA 4.0/5.0（前 10%）",
     "cvCourses": "主修：机器学习、数据结构、数据库原理、嵌入式开发、计算机网络。",
     "cvSkills": [
@@ -65,9 +65,9 @@ window.SITE_DATA = {
   "stats": [
     {
       "value": "SCI",
-      "accent": "Q1",
-      "label": "一区论文已发表 + 论文在投",
-      "meta": "Advanced Engineering Informatics"
+      "accent": "Q1 Top",
+      "label": "一区 Top 已发表 + Nature 旗下期刊在审",
+      "meta": "Advanced Engineering Informatics · Communications Engineering"
     },
     {
       "value": "95",
@@ -233,12 +233,12 @@ window.SITE_DATA = {
   ],
   "publications": [
     {
-      "badge": "论文<br>在投",
+      "badge": "论文<br>在审",
       "badgeClass": "pending",
       "title": "基于 PointNet++ 多模态 3D 点云的工业三维点云目标分割与检测",
       "meta": [
         "Under Review",
-        "Advanced Engineering Informatics",
+        "Communications Engineering (JCR Q1 · Nature 旗下期刊)",
         "2025.04 – 2025.10"
       ],
       "desc": "面向建筑钢架结构健康监测，自建 5 类关键部件点云数据集（单样本 10 万点以上）；重构四层对称 SA/FP 编解码，引入法向量特征输入、类别不均衡加权与 S3DIS 预训练-渐进解冻微调，测试集 OA 95.50%、mIoU 0.8670、加权 IoU 0.9200，端到端数据流水线效率较纯人工提升 30%。",
@@ -260,12 +260,12 @@ window.SITE_DATA = {
       ]
     },
     {
-      "badge": "SCI<br>Q1",
+      "badge": "SCI<br>Q1 Top",
       "badgeClass": "",
       "title": "基于扩散模型的工业零部件结构应力场预测",
       "meta": [
         "已发表",
-        "Advanced Engineering Informatics (JCR Q1)",
+        "Advanced Engineering Informatics (CCF-B · SCI 一区 Top)",
         "2025.01 – 2025.04"
       ],
       "desc": "提出 Fusion-UNet 条件扩散模型，注入钻孔布局语义图、几何/材料参数与扩散时间步，设计方差正则化损失、瓶颈自注意力与优化无分类器引导；基于 Abaqus 批量构建 973 组钻孔法兰连接仿真数据集，SSIM 0.920 / MAE 0.0407，较 U-Net 降 21% MAE、较 CGAN 降 42% MAE，推理较有限元快约 60 倍。",
@@ -273,7 +273,7 @@ window.SITE_DATA = {
         "SSIM 0.920 / MAE 0.0407",
         "60× 快于 FEA",
         "973 组仿真数据",
-        "SCI Q1 · Vol.69 104101"
+        "CCF-B · SCI 一区 Top · Vol.69 104101"
       ],
       "links": [
         {
@@ -413,7 +413,7 @@ window.SITE_DATA = {
             "type": "训练超参"
           }
         ],
-        "reference": "基于 yanx27/Pointnet_Pointnet2_pytorch 开源工程二次开发，MIT License；相关论文正在投稿《Advanced Engineering Informatics》（2025.10 起 Under Review）。"
+        "reference": "基于 yanx27/Pointnet_Pointnet2_pytorch 开源工程二次开发，MIT License；相关成果已整理为学术论文，在《Communications Engineering》（JCR Q1 · Nature 旗下期刊）在审（2025.10 起 Under Review）。"
       },
       "cases": [
         {
@@ -487,15 +487,15 @@ window.SITE_DATA = {
       "id": "stressDiff",
       "page": "projects/stressDiff.html",
       "code": "PRJ_02",
-      "status": "SCI Q1 · OPEN SOURCE",
+      "status": "SCI 一区 Top · CCF-B · OPEN SOURCE",
       "title": "Stress-Diff · 条件扩散模型预测钻孔法兰节点应力场",
       "shortTitle": "扩散模型应力场预测",
-      "desc": "基于 Abaqus 参数化批量仿真构建 973 组钻孔法兰节点（DFC）应力场数据集，提出含方差正则化损失、瓶颈自注意力与优化无分类器引导的 Fusion-UNet 条件扩散模型；SSIM 0.920 / MAE 0.0407，较 U-Net 降低 21% MAE、较 CGAN 降低 42% MAE，生成 512×256 全分辨率应力场比有限元快约 60 倍。成果发表于 Advanced Engineering Informatics（SCI Q1）。",
+      "desc": "基于 Abaqus 参数化批量仿真构建 973 组钻孔法兰节点（DFC）应力场数据集，提出含方差正则化损失、瓶颈自注意力与优化无分类器引导的 Fusion-UNet 条件扩散模型；SSIM 0.920 / MAE 0.0407，较 U-Net 降低 21% MAE、较 CGAN 降低 42% MAE，生成 512×256 全分辨率应力场比有限元快约 60 倍。成果发表于 Advanced Engineering Informatics（CCF-B · SCI 一区 Top）。",
       "highlights": [
         "SSIM 0.920 / MAE 0.0407",
         "60× 快于 FEA",
         "973 组 Abaqus 数据",
-        "SCI Q1 · Vol.69 104101"
+        "CCF-B · SCI 一区 Top · Vol.69 104101"
       ],
       "stack": [
         "PyTorch",
@@ -579,7 +579,7 @@ window.SITE_DATA = {
             "type": "训练配置"
           }
         ],
-        "reference": "Stress-Diff: An advanced conditional diffusion model for stress field prediction in drilled flange connections under seismic loading. Advanced Engineering Informatics, Vol.69, 2026, 104101. DOI: 10.1016/j.aei.2025.104101（SCI Q1）"
+        "reference": "Stress-Diff: An advanced conditional diffusion model for stress field prediction in drilled flange connections under seismic loading. Advanced Engineering Informatics, Vol.69, 2026, 104101. DOI: 10.1016/j.aei.2025.104101（CCF-B · SCI 一区 Top）"
       },
       "cases": [
         {
@@ -893,7 +893,7 @@ window.SITE_DATA = {
       "read": "约 7 分钟",
       "title": "用扩散模型预测结构应力场：Fusion-UNet 与力学约束损失设计",
       "excerpt": "有限元算一次地震载荷下的应力场要很久，能否用生成模型直接「画」出高保真应力分布？记录 973 组 Abaqus 数据集构建、网络设计与 60× 加速的关键决策。",
-      "html": "<h3>1. 问题定义：这不是普通图像生成</h3>\n        <p>工业零部件（如钻孔法兰连接）在地震载荷下的应力场，传统 Abaqus 有限元求解耗时极长，难以满足快速抗震评估。把应力场当作二维/伪彩色图让扩散模型生成，看似顺理成章，但有个本质区别：<strong>应力分布受力学方程约束</strong>，孔边应力集中、边界条件、载荷方向都不是「看起来合理」就够的。</p>\n        <h3>2. 数据端：973 组 Abaqus 仿真</h3>\n        <p>我通过 Abaqus 批量构建 973 组钻孔法兰连接仿真数据集，控制几何参数与载荷工况变化，导出节点应力并映射为与网络输入对齐的张量表示。仿真网格与模型输入分辨率不一致、不同工况量纲差异大，都会让训练 loss 抖动甚至发散。</p>\n        <h3>3. Fusion-UNet 多尺度特征融合</h3>\n        <p>应力场同时包含<strong>大范围平滑梯度</strong>和<strong>孔边局部尖峰</strong>。单一尺度卷积难以兼顾：浅层细节够但语义弱，深层感受野大但容易把孔边峰值抹平。因此设计了 Fusion-UNet，把编码器不同层级的特征显式融合后再送入扩散去噪过程。</p>\n        <pre><code># 训练目标（思路示意）\nnoise  ~ N(0, I)\nx_t    = sqrt(alpha_t) * stress_gt + sqrt(1 - alpha_t) * noise\nloss   = L_diff(eps_pred, noise)\n       + lambda_phys * L_constraint(stress_pred, boundary / equilibrium)\n       + lambda_rec  * L_recon(stress_pred, stress_gt)</code></pre>\n        <p>其中定制的<strong>力学约束损失</strong>用来惩罚违反边界条件或力学一致性的预测，比纯像素级 MSE 更能保住工程可用性。</p>\n        <h3>4. 为什么能快 60 倍</h3>\n        <p>有限元需要逐工况重新划分网格、迭代求解；模型训好后，推理是一次（或少数几步）前向传播，配合分布式训练与推理批化，预测速度较传统有限元提升约 <strong>60 倍</strong>，MAE、SSIM 显著优于主流基线。成果发表于 <em>Advanced Engineering Informatics</em>（JCR Q1）。</p>\n        <p class=\"post-note\">// 相关专题：projects/stressDiff.html · DOI: 10.1016/j.aei.2025.104101</p>"
+      "html": "<h3>1. 问题定义：这不是普通图像生成</h3>\n        <p>工业零部件（如钻孔法兰连接）在地震载荷下的应力场，传统 Abaqus 有限元求解耗时极长，难以满足快速抗震评估。把应力场当作二维/伪彩色图让扩散模型生成，看似顺理成章，但有个本质区别：<strong>应力分布受力学方程约束</strong>，孔边应力集中、边界条件、载荷方向都不是「看起来合理」就够的。</p>\n        <h3>2. 数据端：973 组 Abaqus 仿真</h3>\n        <p>我通过 Abaqus 批量构建 973 组钻孔法兰连接仿真数据集，控制几何参数与载荷工况变化，导出节点应力并映射为与网络输入对齐的张量表示。仿真网格与模型输入分辨率不一致、不同工况量纲差异大，都会让训练 loss 抖动甚至发散。</p>\n        <h3>3. Fusion-UNet 多尺度特征融合</h3>\n        <p>应力场同时包含<strong>大范围平滑梯度</strong>和<strong>孔边局部尖峰</strong>。单一尺度卷积难以兼顾：浅层细节够但语义弱，深层感受野大但容易把孔边峰值抹平。因此设计了 Fusion-UNet，把编码器不同层级的特征显式融合后再送入扩散去噪过程。</p>\n        <pre><code># 训练目标（思路示意）\nnoise  ~ N(0, I)\nx_t    = sqrt(alpha_t) * stress_gt + sqrt(1 - alpha_t) * noise\nloss   = L_diff(eps_pred, noise)\n       + lambda_phys * L_constraint(stress_pred, boundary / equilibrium)\n       + lambda_rec  * L_recon(stress_pred, stress_gt)</code></pre>\n        <p>其中定制的<strong>力学约束损失</strong>用来惩罚违反边界条件或力学一致性的预测，比纯像素级 MSE 更能保住工程可用性。</p>\n        <h3>4. 为什么能快 60 倍</h3>\n        <p>有限元需要逐工况重新划分网格、迭代求解；模型训好后，推理是一次（或少数几步）前向传播，配合分布式训练与推理批化，预测速度较传统有限元提升约 <strong>60 倍</strong>，MAE、SSIM 显著优于主流基线。成果发表于 <em>Advanced Engineering Informatics</em>（CCF-B · SCI 一区 Top）。</p>\n        <p class=\"post-note\">// 相关专题：projects/stressDiff.html · DOI: 10.1016/j.aei.2025.104101</p>"
     },
     {
       "id": "preprocessAblation",
@@ -929,15 +929,15 @@ window.SITE_DATA = {
     },
     {
       "date": "2025.04 – 2025.10",
-      "title": "PointNet++ 多模态 3D 点云分割研究（在投）",
+      "title": "PointNet++ 多模态 3D 点云分割研究（在审）",
       "org": "建筑钢架抗震监测 · 计算机视觉 × 结构健康监测",
-      "desc": "CloudCompare 数据集预处理、改进 PointNet++ 达到 95% 分割准确率，结合力学参数完成抗震性能初步量化，论文投稿《Advanced Engineering Informatics》。"
+      "desc": "CloudCompare 数据集预处理、改进 PointNet++ 达到 95% 分割准确率，结合力学参数完成抗震性能初步量化，论文在《Communications Engineering》（JCR Q1 · Nature 旗下期刊）在审。"
     },
     {
       "date": "2025.01 – 2025.04",
-      "title": "扩散模型应力场预测研究（SCI 一区已发表）",
+      "title": "扩散模型应力场预测研究（SCI 一区 Top 已发表）",
       "org": "AI + 工程仿真",
-      "desc": "提出 Fusion-UNet 与力学约束损失，973 组 Abaqus 数据集，预测速度较有限元提升 60 倍，发表于《Advanced Engineering Informatics》（JCR Q1）。"
+      "desc": "提出 Fusion-UNet 与力学约束损失，973 组 Abaqus 数据集，预测速度较有限元提升 60 倍，发表于《Advanced Engineering Informatics》（CCF-B · SCI 一区 Top）。"
     },
     {
       "date": "2024.10 – 2024.12",
