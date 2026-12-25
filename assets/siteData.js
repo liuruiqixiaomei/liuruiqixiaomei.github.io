@@ -70,10 +70,10 @@ window.SITE_DATA = {
       "meta": "Advanced Engineering Informatics · Communications Engineering"
     },
     {
-      "value": "95",
+      "value": "93.70",
       "accent": "%",
-      "label": "钢结构点云语义分割准确率",
-      "meta": "PointNet++ · 10万+ 点/样本"
+      "label": "钢结构点云语义分割准确率 (IDD-A)",
+      "meta": "PointNet++ · OA 93.70±0.63% · mIoU 83.69±1.39%"
     },
     {
       "value": "60",
@@ -241,11 +241,11 @@ window.SITE_DATA = {
         "Communications Engineering (JCR Q1 · Nature 旗下期刊)",
         "2025.04 – 2025.10"
       ],
-      "desc": "面向建筑钢架结构健康监测，自建 5 类关键部件点云数据集（单样本 10 万点以上）；重构四层对称 SA/FP 编解码，引入法向量特征输入、类别不均衡加权与 S3DIS 预训练-渐进解冻微调，测试集 OA 95.50%、mIoU 0.8670、加权 IoU 0.9200，端到端数据流水线效率较纯人工提升 30%。",
+      "desc": "面向建筑钢架结构健康监测，自建 5 类关键部件点云数据集（原始 OBJ 575.5 万–1043.8 万顶点，随机降采样 10,000 点/样本）；重构四层对称 SA/FP 编解码，引入法向量特征输入、类别不均衡加权与 S3DIS 跨类别预训练-微调，IDD-A 测试集 OA 93.70±0.63%、mIoU 83.69±1.39%、mF1 90.74±0.89%（mIoU 较从零训练 +17.92%），端到端数据流水线效率较纯人工提升 30%。",
       "metrics": [
-        "OA 95.50% / mIoU 0.8670",
-        "加权 IoU 0.9200",
-        "5 类部件 · 10万+ 点/样本",
+        "IDD-A OA 93.70±0.63% / mIoU 83.69±1.39%",
+        "IDD-A mF1 90.74±0.89% · mIoU 较从零训练 +17.92%",
+        "IDD-B OA 93.27±0.08% / mIoU 80.94±0.22%",
         "流水线效率 +30%"
       ],
       "links": [
@@ -322,11 +322,11 @@ window.SITE_DATA = {
       "status": "OPEN SOURCE",
       "title": "钢结构点云语义分割 · 改进 PointNet++ 四层编解码与法向量融合",
       "shortTitle": "钢结构点云分割",
-      "desc": "面向建筑钢架结构健康监测，自建 5 类关键部件点云数据集（单样本 10 万点以上）；在 PointNet++ 上重构四层对称 SA/FP 编解码、引入法向量特征输入与类别不均衡加权，配合 S3DIS 预训练-渐进解冻微调，测试集 OA 95.5%、mIoU 0.867、加权 IoU 0.920，端到端数据流水线效率较纯人工提升 30%。",
+      "desc": "面向建筑钢架结构健康监测，自建 5 类关键部件点云数据集（原始 OBJ 575.5 万–1043.8 万顶点，随机降采样 10,000 点/样本）；在 PointNet++ 上重构四层对称 SA/FP 编解码、引入法向量特征输入与类别不均衡加权，配合 S3DIS 跨类别预训练-微调，IDD-A 测试集 OA 93.70±0.63%、mIoU 83.69±1.39%、mF1 90.74±0.89%，端到端数据流水线效率较纯人工提升 30%。",
       "highlights": [
-        "OA 95.5% / mIoU 0.867",
-        "加权 IoU 0.920",
-        "5 类部件 · 10万+点/样本",
+        "IDD-A OA 93.70±0.63%",
+        "mIoU 83.69±1.39%",
+        "mIoU 较从零训练 +17.92%",
         "流水线效率 +30%"
       ],
       "stack": [
@@ -345,15 +345,17 @@ window.SITE_DATA = {
         "caption": "图 5：分割效果对比 —— 输入点云（按高程着色）vs 5 类关键部件分割着色结果"
       },
       "overview": {
-        "background": "结构健康监测需要对建筑钢架的关键受力部件进行周期性检测。通用分割网络直接迁移到钢架场景面临三个挑战：部件几何相似度高（不同型号梁/柱）、类别分布严重不均衡（部分部件点数占比极小）、单样本点云规模大（10 万点级别）。",
+        "background": "结构健康监测需要对建筑钢架的关键受力部件进行周期性检测。通用分割网络直接迁移到钢架场景面临三个挑战：部件几何相似度高（不同型号梁/柱）、类别分布严重不均衡（部分部件点数占比极小）、原始单文件点云规模大（575.5 万–1043.8 万顶点，需降采样至 10,000 点/样本）。",
         "goal": "从网络结构、训练策略、数据流水线三个层面给出完整方案，构建从原始三维扫描点云到逐点语义标签、再到部件级评估与可视化的闭环，提升钢架关键部件分割精度与数据处理效率。",
-        "approach": "在标准 PointNet++（SSG，3 层 SA + 3 层 FP）基础上重构为四层对称编解码：SA1–SA4 采样点数 512/256/64/16，球查询半径按 0.1→0.8 逐级倍增形成渐进式感受野；第一层 SA 与 FP 末端均融入 3 维法向量引入局部几何先验；训练侧按标签频率逆频加权 CrossEntropyLoss，并加载 S3DIS 预训练权重后冻结骨干、渐进解冻微调；前端用 CloudCompare 批处理完成统计离群点/半径滤波去噪与多视角配准。",
+        "approach": "在标准 PointNet++（SSG，3 层 SA + 3 层 FP）基础上重构为四层对称编解码：SA1–SA4 采样点数 512/256/64/16，球查询半径按 0.1→0.8 逐级倍增形成渐进式感受野；第一层 SA 与 FP 末端均融入 3 维法向量引入局部几何先验（由 Open3D 估计并替代 RGB）；训练侧按标签频率逆频加权 CrossEntropyLoss，并加载 S3DIS 预训练权重后冻结骨干、渐进解冻微调；前端用 CloudCompare 批处理完成统计离群点/半径滤波去噪与多视角配准。",
         "metrics": [
-          "OA 95.50%（exp1 最佳）",
-          "mIoU 0.8670",
-          "加权 IoU 0.9200",
-          "mF1 0.9239",
-          "5 类关键部件 · 10万+ 点/样本",
+          "IDD-A OA 93.70±0.63%（全微调最佳）",
+          "IDD-A mIoU 83.69±1.39%",
+          "IDD-A mF1 90.74±0.89%",
+          "mIoU 较从零训练 +17.92%",
+          "IDD-B OA 93.27±0.08% / mIoU 80.94±0.22%",
+          "LoRA 仅更新 3.18% 参数，保留全微调 92%(IDD-A)/98%(IDD-B) mIoU",
+          "5 类关键部件 · 10,000 点/样本",
           "端到端流水线效率 +30%"
         ]
       },
@@ -418,9 +420,9 @@ window.SITE_DATA = {
       "cases": [
         {
           "title": "案例一 · 钢架关键部件逐点语义分割",
-          "desc": "输入为配准后的建筑钢架三维点云（单样本 10 万点以上），输出 5 类关键部件逐点语义标签；图中对比输入点云（按高程着色）与分割着色结果，右侧多构件钢框架样本 5 类分区清晰。",
-          "input": "CloudCompare 去噪配准后的带标签 PLY（含 xyz、法向量，10万+ 点/样本）",
-          "output": "逐点 5 类语义标签与着色结果，测试集 OA 95.50% / mIoU 0.8670 / 加权 IoU 0.9200",
+          "desc": "输入为配准后的建筑钢架三维点云（随机降采样 10,000 点/样本），输出 5 类关键部件逐点语义标签；图中对比输入点云（按高程着色）与分割着色结果，右侧多构件钢框架样本 5 类分区清晰。",
+          "input": "CloudCompare 去噪配准后的带标签 PLY（含 xyz、法向量，10,000 点/样本）",
+          "output": "逐点 5 类语义标签与着色结果，IDD-A 测试集 OA 93.70±0.63% / mIoU 83.69±1.39% / mF1 90.74±0.89%",
           "media": {
             "type": "image",
             "src": "assets/media/steelSegCmp.png",
@@ -884,7 +886,7 @@ window.SITE_DATA = {
       "read": "约 6 分钟",
       "title": "PointNet++ 为什么适合点云分割：从 Set Abstraction 到钢架结构实践",
       "excerpt": "点云无序、稀疏、密度不均，为什么 PointNet++ 比直接体素化更适合工业钢架场景？记录我在去噪配准、多模态融合与指标评估上的实际取舍。",
-      "html": "<h3>1. 点云数据的三个麻烦</h3>\n        <p>和图像不同，工业现场扫描得到的三维点云没有规则网格：<strong>无序性</strong>（点的排列不构成语义）、<strong>稀疏且密度不均</strong>（钢架连接处密、大跨度梁上疏）、<strong>旋转与平移不变性</strong>要求。这决定了不能把 CNN 直接搬过来用。</p>\n        <p>在我的钢架抗震监测场景里，单个样本超过 10 万个点，采集自 CloudCompare 配准后的多站扫描，还叠加了红外光谱特征。原始点云含大量噪点与离群点，直接喂给网络会让局部邻域统计失真。</p>\n        <h3>2. Set Abstraction：分层抓局部结构</h3>\n        <p>PointNet 用共享 MLP + 对称函数（max pooling）解决了无序性，但丢失了局部邻域几何；PointNet++ 的核心是用 <code>Set Abstraction (SA)</code> 分层下采样：</p>\n        <ul><li><strong>Sampling</strong>：FPS（最远点采样）选出中心点，保证空间覆盖均匀，缓解密度不均；</li><li><strong>Grouping</strong>：按半径或 K 近邻聚合局部点集，形成局部 patch；</li><li><strong>PointNet</strong>：对每个局部 patch 提特征，再用 max pooling 汇总到中心点。</li></ul>\n        <p>多层 SA 堆叠后，感受野从螺栓、焊缝这类局部构件，逐步扩大到整根钢梁与节点连接关系；随后通过 Feature Propagation 插值上采样，把语义回传到每个原始点，完成逐点分割。</p>\n        <h3>3. 工程里真正花时间的部分</h3>\n        <pre><code># 典型处理链路（思路示意）\nraw_scan -> 统计离群点去除 (SOR)\n         -> 多站配准 (ICP / 特征配准)\n         -> 地面与背景分离\n         -> 体素下采样 + 随机点丢/扰动增广\n         -> 红外特征按空间坐标对齐拼接\n         -> PointNet++ 训练 / 逐点语义输出</code></pre>\n        <p>其中<strong>红外光谱特征与点云坐标的对齐</strong>是多模态的关键：配准误差会直接体现为模态间错位，比单模态噪声更难排查。</p>\n        <h3>4. 结果怎么看</h3>\n        <p>在 1000+ 组样本上，改进后的 PointNet++ 对钢结构关键部件分割准确率达到 <strong>95%</strong>，配合流程优化整体数据处理效率提升约 30%。分割本身不是终点，而是工程评估的输入。</p>\n        <p class=\"post-note\">// 相关专题：projects/steelSeg.html · 代码见 github.com/liuruiqixiaomei/steel-pointnet-seg</p>"
+      "html": "<h3>1. 点云数据的三个麻烦</h3>\n        <p>和图像不同，工业现场扫描得到的三维点云没有规则网格：<strong>无序性</strong>（点的排列不构成语义）、<strong>稀疏且密度不均</strong>（钢架连接处密、大跨度梁上疏）、<strong>旋转与平移不变性</strong>要求。这决定了不能把 CNN 直接搬过来用。</p>\n        <p>在我的钢架抗震监测场景里，SCANTECH 光学跟踪激光扫描采集 15 个导出几何，原始 OBJ 单文件约 575.5 万–1043.8 万顶点；用 CloudCompare 逐点语义标注、Open3D 估计法向量并替代 RGB 作为输入属性，再随机降采样为 10,000 点/样本。原始点云含大量噪点与离群点，直接喂给网络会让局部邻域统计失真。</p>\n        <h3>2. Set Abstraction：分层抓局部结构</h3>\n        <p>PointNet 用共享 MLP + 对称函数（max pooling）解决了无序性，但丢失了局部邻域几何；PointNet++ 的核心是用 <code>Set Abstraction (SA)</code> 分层下采样：</p>\n        <ul><li><strong>Sampling</strong>：FPS（最远点采样）选出中心点，保证空间覆盖均匀，缓解密度不均；</li><li><strong>Grouping</strong>：按半径或 K 近邻聚合局部点集，形成局部 patch；</li><li><strong>PointNet</strong>：对每个局部 patch 提特征，再用 max pooling 汇总到中心点。</li></ul>\n        <p>多层 SA 堆叠后，感受野从螺栓、焊缝这类局部构件，逐步扩大到整根钢梁与节点连接关系；随后通过 Feature Propagation 插值上采样，把语义回传到每个原始点，完成逐点分割。</p>\n        <h3>3. 工程里真正花时间的部分</h3>\n        <pre><code># 典型处理链路（思路示意）\nraw_scan -> 统计离群点去除 (SOR)\n         -> 多站配准 (ICP / 特征配准)\n         -> CloudCompare 逐点语义标注\n         -> Open3D 估计法向量并替代 RGB\n         -> 随机降采样至 10,000 点 + 增广\n         -> PointNet++ 训练 / 逐点语义输出</code></pre>\n        <p>其中<strong>法向量估计与逐点标注质量</strong>是关键：法向量替代 RGB 为网络提供局部几何先验，标注与配准误差会直接传导到训练标签，比单模态噪声更难排查。</p>\n        <h3>4. 结果怎么看</h3>\n        <p>在 IDD-A（201 个训练样本，5 类）上，改进 PointNet++ 全微调取得 <strong>OA 93.70±0.63%、mIoU 83.69±1.39%、mF1 90.74±0.89%</strong>，mIoU 较从零训练提升 17.92%；在 IDD-B（389 个训练样本，4 类）取得 OA 93.27±0.08%、mIoU 80.94±0.22%。LoRA 仅更新 3.18% 参数即保留全微调 92%（IDD-A）/ 98%（IDD-B）的 mIoU。配合流程优化整体数据处理效率提升约 30%。分割本身不是终点，而是工程评估的输入。</p>\n        <p class=\"post-note\">// 相关专题：projects/steelSeg.html · 代码见 github.com/liuruiqixiaomei/steel-pointnet-seg</p>"
     },
     {
       "id": "diffusionStress",
@@ -931,7 +933,7 @@ window.SITE_DATA = {
       "date": "2025.04 – 2025.10",
       "title": "PointNet++ 多模态 3D 点云分割研究（在审）",
       "org": "建筑钢架抗震监测 · 计算机视觉 × 结构健康监测",
-      "desc": "CloudCompare 数据集预处理、改进 PointNet++ 达到 95% 分割准确率，结合力学参数完成抗震性能初步量化，论文在《Communications Engineering》（JCR Q1 · Nature 旗下期刊）在审。"
+      "desc": "CloudCompare 数据集预处理、改进 PointNet++ 在 IDD-A 取得 OA 93.70±0.63%、mIoU 83.69±1.39%，结合力学参数完成抗震性能初步量化，论文在《Communications Engineering》（JCR Q1 · Nature 旗下期刊）在审。"
     },
     {
       "date": "2025.01 – 2025.04",
