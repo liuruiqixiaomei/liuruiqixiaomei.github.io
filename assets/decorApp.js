@@ -3,11 +3,11 @@
   'use strict';
   const root = getComputedStyle(document.documentElement);
   const cssVar = (n, fallback) => (root.getPropertyValue(n) || '').trim() || fallback;
-  const C = {
-    bg: cssVar('--bg', '#070b10'),
-    accent: cssVar('--accent', '#00e5a0'),
-    cyan: cssVar('--cyan', '#38bdf8'),
-    amber: cssVar('--amber', '#f5b942')
+  let C = {
+    bg: cssVar('--bg', '#f5f7fb'),
+    accent: cssVar('--accent', '#0f766e'),
+    cyan: cssVar('--cyan', '#2563eb'),
+    amber: cssVar('--amber', '#d97706')
   };
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -21,7 +21,12 @@
     const v = hex.replace('#', '');
     return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
   };
-  const A = hexRgb(C.accent), Y = hexRgb(C.cyan), O = hexRgb(C.amber);
+  let A = hexRgb(C.accent), Y = hexRgb(C.cyan), O = hexRgb(C.amber);
+  window.addEventListener('themechange', () => {
+    C = { bg: cssVar('--bg', '#f5f7fb'), accent: cssVar('--accent', '#0f766e'),
+      cyan: cssVar('--cyan', '#2563eb'), amber: cssVar('--amber', '#d97706') };
+    A = hexRgb(C.accent); Y = hexRgb(C.cyan); O = hexRgb(C.amber);
+  });
   const jet = (v) => {
     v = Math.max(0, Math.min(1, v));
     const stops = [[0, [12, 32, 96]], [.28, [18, 132, 210]], [.52, [0, 220, 150]], [.76, [245, 185, 66]], [1, [235, 72, 66]]];
@@ -74,7 +79,7 @@
       }
     });
     const sy = Math.floor((t * 7) % h);
-    ctx.fillStyle = 'rgba(0,229,160,0.16)'; ctx.fillRect(0, sy, w, 1);
+    ctx.fillStyle = `rgba(${A[0]},${A[1]},${A[2]},0.22)`; ctx.fillRect(0, sy, w, 1);
   }
 
   /* 像素扩散去噪：每列从纯噪声逐步收敛到孔边应力环 */

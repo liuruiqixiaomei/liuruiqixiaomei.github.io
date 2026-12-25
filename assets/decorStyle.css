@@ -2,9 +2,10 @@
 .decor-photo {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-size: cover; background-position: center;
-  opacity: .085; filter: grayscale(.35) contrast(1.2) blur(1px);
-  mix-blend-mode: screen;
+  opacity: .07; filter: grayscale(.35) contrast(1.1) blur(1px);
+  mix-blend-mode: multiply;
 }
+html[data-theme="dark"] .decor-photo { mix-blend-mode: screen; opacity: .085; }
 .hero, .proj-hero { position: relative; }
 .hero > .container, .proj-hero > .container { position: relative; z-index: 1; }
 .pixel-corner, .pixel-band, .pixel-footer {
@@ -17,18 +18,18 @@
 .pixel-corner {
   position: absolute; right: 18px; bottom: 18px; z-index: 3;
   border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
-  background: rgba(7, 11, 16, .88); box-shadow: 0 8px 30px rgba(0, 0, 0, .45);
+  background: var(--panel); box-shadow: var(--shadow);
 }
 .pixel-corner canvas { width: 128px; height: 80px; }
 .pixel-corner span {
   display: block; text-align: center; font-size: 8px; letter-spacing: 1px;
-  padding: 3px 4px; border-top: 1px solid var(--border); background: #080e14;
+  padding: 3px 4px; border-top: 1px solid var(--border); background: var(--panel-2);
 }
 .pixel-corner-proj { right: 26px; bottom: 20px; }
 
 .pixel-band {
   height: 58px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-  background: linear-gradient(90deg, #060a0f, #0a1219 50%, #060a0f);
+  background: linear-gradient(90deg, var(--bg-alt), var(--panel) 50%, var(--bg-alt));
   display: flex; align-items: center; gap: 18px; padding: 0 max(24px, calc((100vw - 1200px) / 2));
   overflow: hidden;
 }
@@ -40,7 +41,7 @@
 
 .pixel-footer {
   height: 74px; border-top: 1px solid var(--border); overflow: hidden;
-  background: #060a0f; display: flex; align-items: center;
+  background: var(--bg-alt); display: flex; align-items: center;
   padding: 0 max(24px, calc((100vw - 1200px) / 2)); gap: 20px;
 }
 .pixel-footer canvas { width: 160px; height: 48px; flex: none; border: 1px solid var(--border); }

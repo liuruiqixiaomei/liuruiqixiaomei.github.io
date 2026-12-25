@@ -83,20 +83,8 @@
       </article>`).join('');
   }
 
-  /* ---------- 项目（点击进入专题站） ---------- */
-  function renderProjects() {
-    $('#projects-grid').innerHTML = D.projects.map(p => `
-      <a class="project-card reveal" href="${safeUrl(p.page || ('projects/' + p.id + '.html'))}">
-        ${thumbHtml(p)}
-        <div class="project-top"><span class="project-id">${esc(p.code || 'PRJ')}</span><span class="project-status">${esc(p.status)}</span></div>
-        <h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p>
-        <div class="project-highlights">${(p.highlights || []).map(h => `<span>${esc(h)}</span>`).join('')}</div>
-        <div class="project-footer">
-          <div class="tech-stack">${(p.stack || []).map(s => `<span>${esc(s)}</span>`).join('')}</div>
-        </div>
-        <span class="project-enter">进入项目专题站 →</span>
-      </a>`).join('');
-  }
+  /* ---------- 项目：由 spiralApp.js 渲染螺旋阶梯 ---------- */
+  function renderProjects() { /* 螺旋阶梯由 assets/spiralApp.js 独立驱动 */ }
 
   /* ---------- 博客 ---------- */
   let activeCategory = '全部';
@@ -250,6 +238,9 @@
     });
     canvas.parentElement.addEventListener('mouseleave', () => { mouse.tx = 0; mouse.ty = 0; });
     let angle = .4, frames = 0, lastFps = performance.now();
+    const darkColors = { beam: '45,212,191', halo: '96,165,250', grid: '45,212,191' };
+    const lightColors = { beam: '15,118,110', halo: '37,99,235', grid: '15,118,110' };
+    const colors = () => document.documentElement.getAttribute('data-theme') === 'dark' ? darkColors : lightColors;
     function project(p, a, b, scale) {
       const x1 = p[0]*Math.cos(a)+p[2]*Math.sin(a), z1 = -p[0]*Math.sin(a)+p[2]*Math.cos(a);
       const y2 = p[1]*Math.cos(b)-z1*Math.sin(b), z2 = p[1]*Math.sin(b)+z1*Math.cos(b);
@@ -259,17 +250,28 @@
     function draw(now) {
       angle += .0055; mouse.x += (mouse.tx-mouse.x)*.06; mouse.y += (mouse.ty-mouse.y)*.06;
       const ay = angle+mouse.x, ax = .35+mouse.y, scale = Math.min(W,H)*.30;
+      const C = colors();
       ctx.clearRect(0,0,W,H);
-      ctx.strokeStyle = 'rgba(0,229,160,0.06)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${C.grid},0.07)`; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(W/2,24); ctx.lineTo(W/2,H-24); ctx.moveTo(24,H/2); ctx.lineTo(W-24,H/2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(56,189,248,0.22)';
+      // 扫描平面：模拟激光雷达逐层扫描
+      const scanY = H/2 + Math.sin(now*.0012)*H*.34;
+      const grad = ctx.createLinearGradient(0, scanY-26, 0, scanY+26);
+      grad.addColorStop(0, `rgba(${C.halo},0)`);
+      grad.addColorStop(.5, `rgba(${C.halo},.11)`);
+      grad.addColorStop(1, `rgba(${C.halo},0)`);
+      ctx.fillStyle = grad; ctx.fillRect(24, scanY-26, W-48, 52);
+      ctx.strokeStyle = `rgba(${C.halo},.24)`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(30, scanY); ctx.lineTo(W-30, scanY); ctx.stroke();
+      ctx.strokeStyle = `rgba(${C.halo},.30)`;
       edges.forEach(([a,b]) => { const A = project(V[a],ay,ax,scale), B = project(V[b],ay,ax,scale); ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke(); });
       points.map(p => { const q = project([p.x,p.y,p.z],ay,ax,scale); return { x:q[0], y:q[1], z:q[2], k:q[3], r:p.r, kind:p.kind }; })
         .sort((a,b) => a.z-b.z).forEach(p => {
           const depth = Math.max(0, Math.min(1, (p.z+2.2)/4.4));
-          const alpha = (1-depth*.72)*(p.kind==='halo'?.42:.95);
-          ctx.fillStyle = p.kind==='halo' ? `rgba(56,189,248,${alpha.toFixed(3)})` : `rgba(0,229,160,${alpha.toFixed(3)})`;
-          ctx.beginPath(); ctx.arc(p.x,p.y,p.r*p.k*(p.kind==='halo'?.85:1.25),0,Math.PI*2); ctx.fill();
+          const nearScan = Math.max(0, 1 - Math.abs(p.y - scanY)/42);
+          const alpha = Math.min(1, (1-depth*.72)*(p.kind==='halo'?.42:.95) + nearScan*.35);
+          ctx.fillStyle = p.kind==='halo' ? `rgba(${C.halo},${alpha.toFixed(3)})` : `rgba(${C.beam},${alpha.toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(p.x,p.y,p.r*p.k*(p.kind==='halo'?.85:1.25 + nearScan*.35),0,Math.PI*2); ctx.fill();
         });
       frames++;
       if (now-lastFps >= 800) { stats.textContent = `N = ${points.length.toLocaleString()} · FPS ${Math.round(frames*1000/(now-lastFps))}`; frames = 0; lastFps = now; }
@@ -281,6 +283,21 @@
   /* ---------- 导航与渐显 ---------- */
   function initNavigation() {
     const header = $('#site-header'), toggle = $('#menu-toggle'), nav = $('#nav-links');
+    const themeBtn = $('#theme-toggle'), progress = $('#scroll-progress');
+    function syncThemeBtn() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (themeBtn) themeBtn.textContent = dark ? '☾' : '☀';
+      if (themeBtn) themeBtn.title = dark ? '切换到浅色主题' : '切换到深色主题';
+    }
+    syncThemeBtn();
+    if (themeBtn) themeBtn.addEventListener('click', () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (dark) document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('siteTheme', dark ? 'light' : 'dark'); } catch (e) {}
+      syncThemeBtn();
+      window.dispatchEvent(new Event('themechange'));
+    });
     toggle.addEventListener('click', () => {
       const open = nav.classList.toggle('open'); toggle.classList.toggle('open', open);
       toggle.setAttribute('aria-expanded', String(open));
@@ -291,6 +308,10 @@
     const sections = $$('main section[id]');
     function onScroll() {
       header.classList.toggle('scrolled', window.scrollY > 20);
+      if (progress) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+      }
       let current = '';
       sections.forEach(sec => { if (window.scrollY + 140 >= sec.offsetTop) current = sec.id; });
       $$('#nav-links a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));

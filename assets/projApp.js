@@ -34,6 +34,27 @@
   if (['localhost', '127.0.0.1'].includes(location.hostname)) $('#admin-entry').style.display = '';
   $('#admin-entry').href = '../admin.html';
 
+  /* 主题切换（与主站共享 localStorage 偏好） */
+  const themeBtn = document.createElement('button');
+  themeBtn.className = 'theme-toggle';
+  themeBtn.type = 'button';
+  themeBtn.setAttribute('aria-label', '切换主题');
+  const syncTheme = () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = dark ? '☾' : '☀';
+    themeBtn.title = dark ? '切换到浅色主题' : '切换到深色主题';
+  };
+  syncTheme();
+  themeBtn.addEventListener('click', () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (dark) document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', 'dark');
+    try { localStorage.setItem('siteTheme', dark ? 'light' : 'dark'); } catch (e) {}
+    syncTheme();
+    window.dispatchEvent(new Event('themechange'));
+  });
+  $('#admin-entry').parentNode.insertBefore(themeBtn, $('#admin-entry'));
+
   /* Hero */
   $('#proj-hero').innerHTML = `
     <div class="proj-top-meta"><span class="proj-code">${esc(p.code || 'PRJ')}</span><span class="proj-status">${esc(p.status)}</span><span style="color:var(--dim)">/ ${esc(p.shortTitle || '')}</span></div>
