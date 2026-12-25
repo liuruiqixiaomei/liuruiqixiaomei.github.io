@@ -206,8 +206,13 @@ const server = http.createServer(async (req, res) => {
         : 'git -c "http.https://github.com.proxy=" -c "http.proxy=" push origin HEAD';
       const pushEnv = proxy.port ? process.env : Object.assign({}, process.env,
         { HTTPS_PROXY: '', HTTP_PROXY: '', https_proxy: '', http_proxy: '' });
+      // 只暂存站点自身文件；用 git add -u 处理已跟踪文件的修改/删除，
+      // 不扫描工作区里的用户草稿，也不对草稿做任何读写或忽略操作。
+      const sitePaths = ['index.html', 'admin.html', '.nojekyll', 'assets', 'projects',
+        'devServer.cjs', 'startDev.bat', 'guide.md'].filter(x => fs.existsSync(path.join(ROOT, x)));
+      const addCmd = 'git add -u && git add ' + sitePaths.join(' ');
       const steps = [
-        ['git add -A', 'git add -A', process.env],
+        [addCmd, addCmd, process.env],
         ['git commit -m "' + msg + '"', 'git commit -m "' + msg + '"', process.env],
         [pushCmd, pushCmd, pushEnv]
       ];
