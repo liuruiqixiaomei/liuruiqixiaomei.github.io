@@ -418,6 +418,9 @@ button { font-family: inherit; cursor: pointer; }
 .contact-card > p { font-size: 12px; color: var(--muted); margin: 4px 0 16px; }
 .contact-badges { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 20px; }
 .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--cyan-dim); color: var(--cyan); }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.site-toast { position: fixed; left: 50%; bottom: 28px; z-index: 400; transform: translate(-50%, 16px); max-width: min(92vw, 560px); padding: 12px 18px; border-radius: 10px; background: var(--text-strong); color: var(--panel); font-size: 13px; line-height: 1.5; box-shadow: var(--shadow-hover); opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+.site-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* 博客弹窗与通用媒体 */
 .modal-backdrop { position: fixed; inset: 0; z-index: 150; background: rgba(15, 23, 42, .55); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 24px; }

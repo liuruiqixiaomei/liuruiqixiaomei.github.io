@@ -6,6 +6,7 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const safeUrl = (u) => /^(https?:|mailto:|assets\/|projects\/|\.#)/i.test(String(u || '')) ? esc(u) : '#';
 
   /* 通用媒体渲染 */
@@ -188,7 +189,12 @@
       <div class="contact-avatar">${esc(P.initials)}</div><h3>${esc(P.name)}</h3>
       <p>3D Point Cloud · Diffusion Model · Engineering Simulation</p>
       <div class="contact-badges">${['SCI 一区 Top 已发表', 'Nature 旗下期刊在审', '省级大创', '优秀毕业论文'].map(b => `<span class="badge">${b}</span>`).join('')}</div>
-      <a class="btn btn-primary btn-full" href="mailto:${esc(P.email)}">✉ 发送邮件</a>`;
+      <div class="contact-actions">
+        ${isMobile
+          ? `<a class="btn btn-primary" href="mailto:${esc(P.email)}">✉ 发送邮件</a>`
+          : `<a class="btn btn-primary" href="https://mail.163.com/" target="_blank" rel="noopener noreferrer" data-copy-email="1">✉ 打开邮箱网页版写信</a>`}
+        <button class="btn btn-outline" type="button" data-copy-email="1">⧉ 复制邮箱</button>
+      </div>`;
     $('#footer-copy').innerHTML = `© ${new Date().getFullYear()} ${esc(P.name)} · Built with vanilla HTML/CSS/JS &amp; hosted on GitHub Pages`;
   }
 
@@ -325,6 +331,41 @@
     }, { threshold: .08, rootMargin: '0px 0px -30px 0px' });
     $$('.reveal:not(.visible)').forEach(el => revealObserver.observe(el));
   }
+
+  /* ---------- 邮箱复制兜底（无默认邮件客户端时也有反馈） ---------- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  let toastTimer;
+  function showToast(msg) {
+    let el = $('#site-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'site-toast'; el.className = 'site-toast'; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+  document.addEventListener('click', (e) => {
+    const copyBtn = e.target.closest('[data-copy-email]');
+    if (copyBtn) { copyText(P.email); showToast('已复制邮箱：' + P.email); return; }
+    const mailLink = e.target.closest('a[href^="mailto:"]');
+    if (mailLink) {
+      const addr = decodeURIComponent(mailLink.getAttribute('href').replace(/^mailto:/i, '').split('?')[0]);
+      copyText(addr);
+      if (!isMobile) e.preventDefault();
+      showToast(isMobile
+        ? '已复制邮箱：' + addr + '（若未自动打开邮件软件，可直接粘贴）'
+        : '已复制邮箱：' + addr + '；本机未配置邮件软件，可在联系区打开 163 邮箱网页版写信');
+    }
+  });
 
   /* ---------- 初始化 ---------- */
   renderHero(); renderStats(); renderAbout(); renderPublications(); renderProjects();
