@@ -188,7 +188,7 @@
       <div class="contact-avatar">${esc(P.initials)}</div><h3>${esc(P.name)}</h3>
       <p>3D Point Cloud · Diffusion Model · Engineering Simulation</p>
       <div class="contact-badges">${['SCI 一区 Top 已发表', 'Nature 旗下期刊在审', '省级大创', '优秀毕业论文'].map(b => `<span class="badge">${b}</span>`).join('')}</div>
-      <a class="btn btn-primary btn-full" href="mailto:${esc(P.email)}?subject=%E6%8A%80%E6%9C%AF%E4%BA%A4%E6%B5%81%2F%E5%B2%97%E4%BD%8D%E5%92%A8%E8%AF%A2">✉ 发送邮件</a>`;
+      <a class="btn btn-primary btn-full" href="mailto:${esc(P.email)}">✉ 发送邮件</a>`;
     $('#footer-copy').innerHTML = `© ${new Date().getFullYear()} ${esc(P.name)} · Built with vanilla HTML/CSS/JS &amp; hosted on GitHub Pages`;
   }
 
